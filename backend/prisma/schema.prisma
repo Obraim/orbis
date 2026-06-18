@@ -1,0 +1,376 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── TENANT (ISP company) ──────────────────────────────────────────────────
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  subdomain   String   @unique
+  logo_url    String?
+  primary_color String  @default("#534AB7")
+  plan        TenantPlan @default(TRIAL)
+  status      TenantStatus @default(ACTIVE)
+  address     String?
+  phone       String?
+  email       String?
+
+  // M-Pesa Daraja (encrypted)
+  mpesa_shortcode       String?
+  mpesa_consumer_key    String?
+  mpesa_consumer_secret String?
+  mpesa_passkey         String?
+  mpesa_env             String  @default("sandbox")
+
+  // Airtel Money (encrypted)
+  airtel_client_id     String?
+  airtel_client_secret String?
+
+  // Africa's Talking
+  at_api_key   String?
+  at_username  String?
+  at_sender_id String?
+
+  // SMTP
+  smtp_host String?
+  smtp_port Int?
+  smtp_user String?
+  smtp_pass String?
+  smtp_from String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  users        User[]
+  subscribers  Subscriber[]
+  packages     Package[]
+  invoices     Invoice[]
+  payments     Payment[]
+  devices      MikroTikDevice[]
+  vouchers     HotspotVoucher[]
+  audit_logs   AuditLog[]
+  notifications Notification[]
+
+  @@map("tenants")
+}
+
+enum TenantPlan {
+  TRIAL
+  HOTSPOT
+  PPPOE
+  ENTERPRISE
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+}
+
+// ─── USER (ISP staff) ──────────────────────────────────────────────────────
+model User {
+  id           String   @id @default(uuid())
+  tenant_id    String
+  tenant       Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  name         String
+  email        String
+  password_hash String
+  role         UserRole @default(SUPPORT)
+  status       UserStatus @default(ACTIVE)
+  last_login   DateTime?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  audit_logs AuditLog[]
+
+  @@unique([tenant_id, email])
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  SUPPORT
+  FINANCE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+// ─── SUBSCRIBER (end customer) ─────────────────────────────────────────────
+model Subscriber {
+  id              String   @id @default(uuid())
+  tenant_id       String
+  tenant          Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  full_name       String
+  phone           String
+  email           String?
+  id_number       String?
+  pppoe_username  String?
+  pppoe_password  String?
+  static_ip       String?
+  status          SubscriberStatus @default(ACTIVE)
+  balance         Float    @default(0)
+  notes           String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  packages      SubscriberPackage[]
+  invoices      Invoice[]
+  payments      Payment[]
+  notifications Notification[]
+  vouchers      HotspotVoucher[]
+
+  @@unique([tenant_id, pppoe_username])
+  @@map("subscribers")
+}
+
+enum SubscriberStatus {
+  ACTIVE
+  SUSPENDED
+  TERMINATED
+}
+
+// ─── PACKAGE ───────────────────────────────────────────────────────────────
+model Package {
+  id               String   @id @default(uuid())
+  tenant_id        String
+  tenant           Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  name             String
+  speed_download   Int      // Mbps
+  speed_upload     Int      // Mbps
+  price            Float
+  billing_cycle    BillingCycle @default(MONTHLY)
+  type             PackageType  @default(PPPOE)
+  data_limit_gb    Float?       // null = unlimited
+  is_active        Boolean  @default(true)
+  description      String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  subscriber_packages SubscriberPackage[]
+  vouchers            HotspotVoucher[]
+
+  @@map("packages")
+}
+
+enum BillingCycle {
+  DAILY
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  ANNUALLY
+}
+
+enum PackageType {
+  PPPOE
+  HOTSPOT
+}
+
+// ─── SUBSCRIBER PACKAGE ────────────────────────────────────────────────────
+model SubscriberPackage {
+  id            String   @id @default(uuid())
+  subscriber_id String
+  subscriber    Subscriber @relation(fields: [subscriber_id], references: [id], onDelete: Cascade)
+  package_id    String
+  package       Package    @relation(fields: [package_id], references: [id])
+  start_date    DateTime
+  end_date      DateTime
+  status        PackageStatus @default(ACTIVE)
+  created_at    DateTime @default(now())
+
+  @@map("subscriber_packages")
+}
+
+enum PackageStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+// ─── INVOICE ───────────────────────────────────────────────────────────────
+model Invoice {
+  id            String   @id @default(uuid())
+  tenant_id     String
+  tenant        Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  subscriber_id String
+  subscriber    Subscriber @relation(fields: [subscriber_id], references: [id])
+  invoice_number String   @unique
+  amount        Float
+  due_date      DateTime
+  status        InvoiceStatus @default(PENDING)
+  pdf_url       String?
+  notes         String?
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  payments Payment[]
+
+  @@map("invoices")
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+// ─── PAYMENT ───────────────────────────────────────────────────────────────
+model Payment {
+  id             String   @id @default(uuid())
+  tenant_id      String
+  tenant         Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  subscriber_id  String
+  subscriber     Subscriber @relation(fields: [subscriber_id], references: [id])
+  invoice_id     String?
+  invoice        Invoice?   @relation(fields: [invoice_id], references: [id])
+  amount         Float
+  method         PaymentMethod
+  reference      String?
+  mpesa_receipt  String?
+  mpesa_phone    String?
+  airtel_ref     String?
+  status         PaymentStatus @default(PENDING)
+  paid_at        DateTime?
+  created_at     DateTime @default(now())
+
+  @@map("payments")
+}
+
+enum PaymentMethod {
+  MPESA
+  AIRTEL
+  CASH
+  BANK
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+// ─── MIKROTIK DEVICE ───────────────────────────────────────────────────────
+model MikroTikDevice {
+  id          String   @id @default(uuid())
+  tenant_id   String
+  tenant      Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  name        String
+  ip_address  String
+  port        Int      @default(8728)
+  username    String
+  password    String   // encrypted
+  model       String?
+  location    String?
+  status      DeviceStatus @default(OFFLINE)
+  last_seen   DateTime?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  vouchers HotspotVoucher[]
+
+  @@map("mikrotik_devices")
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  ERROR
+}
+
+// ─── HOTSPOT VOUCHER ───────────────────────────────────────────────────────
+model HotspotVoucher {
+  id             String   @id @default(uuid())
+  tenant_id      String
+  tenant         Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  device_id      String
+  device         MikroTikDevice @relation(fields: [device_id], references: [id])
+  package_id     String
+  package        Package  @relation(fields: [package_id], references: [id])
+  code           String   @unique
+  duration_hours Int
+  data_limit_mb  Int?
+  price          Float
+  status         VoucherStatus @default(UNUSED)
+  used_by        String?
+  subscriber_id  String?
+  subscriber     Subscriber? @relation(fields: [subscriber_id], references: [id])
+  used_at        DateTime?
+  expires_at     DateTime?
+  created_at     DateTime @default(now())
+
+  @@map("hotspot_vouchers")
+}
+
+enum VoucherStatus {
+  UNUSED
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+// ─── AUDIT LOG ─────────────────────────────────────────────────────────────
+model AuditLog {
+  id          String   @id @default(uuid())
+  tenant_id   String
+  tenant      Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  user_id     String?
+  user        User?    @relation(fields: [user_id], references: [id])
+  action      String
+  entity_type String
+  entity_id   String?
+  old_value   Json?
+  new_value   Json?
+  ip_address  String?
+  created_at  DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+// ─── NOTIFICATION ──────────────────────────────────────────────────────────
+model Notification {
+  id            String   @id @default(uuid())
+  tenant_id     String
+  tenant        Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  subscriber_id String?
+  subscriber    Subscriber? @relation(fields: [subscriber_id], references: [id])
+  type          NotificationType
+  channel       NotificationChannel
+  message       String
+  status        NotificationStatus @default(PENDING)
+  error         String?
+  sent_at       DateTime?
+  created_at    DateTime @default(now())
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  PAYMENT_RECEIVED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_REACTIVATED
+  EXPIRY_REMINDER
+  INVOICE_GENERATED
+  OTP
+  GENERAL
+}
+
+enum NotificationChannel {
+  SMS
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}

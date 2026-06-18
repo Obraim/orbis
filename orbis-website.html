@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Orbis ISP Billing System — Built for Kenyan ISPs. Automate billing, manage MikroTik devices, collect M-Pesa payments, and grow your network."/>
+<title>Orbis ISP Billing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#534AB7;--p-dark:#3C3489;--p-deeper:#26215C;
+  --p-light:#EEEDFE;--p-mid:#7F77DD;
+  --gold:#EF9F27;--gold-dark:#BA7517;--gold-light:#FAEEDA;
+  --text:#0F0E1A;--text2:#4B4869;--text3:#8884A8;
+  --border:#E4E2F4;--surface:#F8F7FE;--white:#FFFFFF;
+  --radius:12px;--radius-lg:18px;--radius-xl:24px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;font-size:16px;color:var(--text);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1160px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{width:36px;height:36px;flex-shrink:0}
+.nav-logo-text{font-size:17px;font-weight:600;color:var(--p-deeper);letter-spacing:0.04em}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text2);font-size:14px;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--p)}
+.nav-cta{background:var(--p);color:#fff!important;padding:8px 20px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;transition:background .2s}
+.nav-cta:hover{background:var(--p-dark)!important}
+
+/* HERO */
+.hero{padding:140px 24px 80px;text-align:center;background:linear-gradient(180deg,#F3F1FD 0%,#FFFFFF 100%);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(83,74,183,0.08) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--gold-light);border:1px solid #EF9F2740;border-radius:100px;padding:6px 16px;font-size:13px;font-weight:500;color:var(--gold-dark);margin-bottom:28px}
+.hero-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.hero h1{font-size:clamp(36px,6vw,64px);font-weight:600;color:var(--p-deeper);line-height:1.1;letter-spacing:-0.02em;margin-bottom:24px;max-width:820px;margin-left:auto;margin-right:auto}
+.hero h1 span{color:var(--p)}
+.hero-sub{font-size:18px;color:var(--text2);max-width:540px;margin:0 auto 40px;line-height:1.7}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:64px}
+.btn-primary{background:var(--p);color:#fff;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:500;text-decoration:none;transition:background .2s;display:inline-block}
+.btn-primary:hover{background:var(--p-dark)}
+.btn-ghost{background:transparent;color:var(--p);padding:14px 28px;border-radius:10px;font-size:15px;font-weight:500;text-decoration:none;border:1.5px solid var(--p);transition:all .2s;display:inline-block}
+.btn-ghost:hover{background:var(--p-light)}
+.hero-img{max-width:1000px;margin:0 auto;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border);box-shadow:0 24px 80px rgba(83,74,183,0.12)}
+.hero-img-inner{background:var(--p-deeper);padding:12px 12px 0;border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+.hero-img-bar{display:flex;align-items:center;gap:6px;padding:0 0 10px}
+.hero-img-dot{width:10px;height:10px;border-radius:50%}
+.dashboard-mock{background:#1E1A4E;border-radius:12px 12px 0 0;padding:20px;display:grid;grid-template-columns:200px 1fr;gap:16px;min-height:360px}
+.dash-sidebar{background:#26215C;border-radius:10px;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.dash-sidebar-logo{display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:12px}
+.dash-sidebar-logo-icon{width:28px;height:28px}
+.dash-sidebar-logo-text{font-size:13px;font-weight:600;color:#EEEDFE;letter-spacing:0.06em}
+.dash-nav-item{padding:8px 10px;border-radius:7px;font-size:12px;color:#AFA9EC;display:flex;align-items:center;gap:8px}
+.dash-nav-item.active{background:#534AB7;color:#fff}
+.dash-nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.dash-main{display:flex;flex-direction:column;gap:12px}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.dash-kpi{background:#26215C;border-radius:9px;padding:12px}
+.dash-kpi-label{font-size:10px;color:#7F77DD;margin-bottom:4px}
+.dash-kpi-val{font-size:18px;font-weight:600;color:#fff}
+.dash-kpi-sub{font-size:9px;color:#534AB7;margin-top:2px}
+.dash-kpi.gold .dash-kpi-val{color:var(--gold)}
+.dash-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dash-chart{background:#26215C;border-radius:9px;padding:12px}
+.dash-chart-title{font-size:10px;color:#AFA9EC;margin-bottom:10px}
+.chart-bars{display:flex;align-items:flex-end;gap:5px;height:60px}
+.bar{border-radius:3px 3px 0 0;flex:1}
+.dash-table{background:#26215C;border-radius:9px;padding:12px}
+.dash-table-title{font-size:10px;color:#AFA9EC;margin-bottom:8px}
+.dash-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #3C3489}
+.dash-row:last-child{border-bottom:none}
+.dash-row-name{font-size:10px;color:#EEEDFE}
+.dash-row-badge{font-size:9px;padding:2px 8px;border-radius:100px}
+.badge-active{background:#1a3a1a;color:#4ade80}
+.badge-pending{background:#3a2e00;color:#EF9F27}
+.badge-suspended{background:#3a1a1a;color:#f87171}
+
+/* TRUSTED BY */
+.trusted{padding:48px 24px;text-align:center;border-bottom:1px solid var(--border)}
+.trusted-label{font-size:13px;color:var(--text3);font-weight:500;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:28px}
+.trusted-logos{display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap}
+.trusted-logo-item{font-size:15px;font-weight:600;color:var(--text3);letter-spacing:0.03em;opacity:0.7}
+
+/* INTEGRATIONS */
+.integrations{padding:80px 24px;text-align:center;background:var(--surface)}
+.section-eyebrow{font-size:13px;font-weight:500;color:var(--p);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px}
+.section-title{font-size:clamp(28px,4vw,42px);font-weight:600;color:var(--p-deeper);line-height:1.15;letter-spacing:-0.015em;margin-bottom:16px}
+.section-sub{font-size:17px;color:var(--text2);max-width:520px;margin:0 auto 48px}
+.integrations-grid{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;max-width:900px;margin:0 auto}
+.integration-chip{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:100px;padding:10px 20px;font-size:14px;font-weight:500;color:var(--text)}
+.integration-chip-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.ic-mpesa{background:#00a651}
+.ic-airtel{background:#e4001b}
+.ic-at{background:#0072c6}
+.ic-mikrotik{background:#293239}
+
+/* INSIGHTS */
+.insights{padding:100px 24px;max-width:1160px;margin:0 auto}
+.insights-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.insights-tabs{display:flex;flex-direction:column;gap:0}
+.insights-tab{padding:24px;border-left:3px solid transparent;cursor:pointer;transition:all .2s}
+.insights-tab.active{border-left-color:var(--p);background:var(--p-light);border-radius:0 12px 12px 0}
+.insights-tab h3{font-size:17px;font-weight:600;color:var(--p-deeper);margin-bottom:6px}
+.insights-tab p{font-size:14px;color:var(--text2);line-height:1.6}
+.insights-tab:not(.active) h3{color:var(--text3)}
+.insights-tab:not(.active) p{display:none}
+.insights-visual{background:var(--p-deeper);border-radius:var(--radius-xl);padding:24px;aspect-ratio:4/3;display:flex;flex-direction:column;gap:16px}
+.vis-title{font-size:12px;color:#AFA9EC;font-weight:500}
+.vis-line-chart{flex:1;position:relative;display:flex;align-items:flex-end;gap:0}
+.vis-bar-group{display:flex;align-items:flex-end;gap:3px;flex:1}
+
+/* PILL TICKER */
+.ticker-section{padding:40px 0;overflow:hidden;background:var(--p-deeper)}
+.ticker-track{display:flex;gap:12px;animation:ticker 20s linear infinite;width:max-content}
+.ticker-pill{background:#3C3489;border:1px solid #534AB7;border-radius:100px;padding:8px 20px;font-size:13px;font-weight:500;color:#AFA9EC;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.ticker-pill-dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* FEATURES */
+.features{padding:100px 24px;background:var(--surface)}
+.features-header{text-align:center;margin-bottom:64px}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px;margin:0 auto}
+.feature-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;transition:box-shadow .2s,border-color .2s}
+.feature-card:hover{box-shadow:0 8px 32px rgba(83,74,183,0.1);border-color:var(--p-mid)}
+.feature-icon{width:44px;height:44px;border-radius:10px;background:var(--p-light);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.feature-icon svg{width:22px;height:22px;stroke:var(--p)}
+.feature-card h3{font-size:16px;font-weight:600;color:var(--p-deeper);margin-bottom:8px}
+.feature-card p{font-size:14px;color:var(--text2);line-height:1.65}
+
+/* PRICING */
+.pricing{padding:100px 24px;text-align:center}
+.pricing-header{margin-bottom:56px}
+.pricing-toggle{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:4px;margin-bottom:48px}
+.pricing-toggle span{padding:8px 24px;border-radius:100px;font-size:14px;font-weight:500;cursor:pointer;color:var(--text2);transition:all .2s}
+.pricing-toggle span.active{background:var(--p);color:#fff}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:860px;margin:0 auto 32px}
+.pricing-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-xl);padding:36px;text-align:left;position:relative;transition:border-color .2s}
+.pricing-card.popular{border-color:var(--p);background:var(--p-deeper);color:#fff}
+.pricing-popular-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold);color:#26215C;font-size:12px;font-weight:600;padding:4px 16px;border-radius:100px;white-space:nowrap}
+.pricing-plan-name{font-size:14px;font-weight:500;color:var(--text3);margin-bottom:12px}
+.pricing-card.popular .pricing-plan-name{color:#AFA9EC}
+.pricing-amount{font-size:48px;font-weight:600;color:var(--p-deeper);line-height:1;margin-bottom:4px}
+.pricing-card.popular .pricing-amount{color:#fff}
+.pricing-amount span{font-size:16px;font-weight:400}
+.pricing-per{font-size:14px;color:var(--text3);margin-bottom:28px}
+.pricing-card.popular .pricing-per{color:#7F77DD}
+.pricing-btn{display:block;text-align:center;padding:13px;border-radius:10px;font-size:15px;font-weight:500;text-decoration:none;margin-bottom:28px;transition:all .2s}
+.pricing-btn-default{background:var(--p-light);color:var(--p)}
+.pricing-btn-default:hover{background:var(--p);color:#fff}
+.pricing-btn-popular{background:var(--gold);color:#26215C}
+.pricing-btn-popular:hover{background:#d48a1a}
+.pricing-divider{font-size:12px;color:var(--text3);margin-bottom:16px;font-weight:500}
+.pricing-card.popular .pricing-divider{color:#7F77DD}
+.pricing-features{list-style:none;display:flex;flex-direction:column;gap:11px}
+.pricing-features li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2)}
+.pricing-card.popular .pricing-features li{color:#CECBF6}
+.pricing-check{width:18px;height:18px;border-radius:50%;background:var(--p-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pricing-card.popular .pricing-check{background:#3C3489}
+.pricing-check svg{width:10px;height:10px;stroke:var(--p)}
+.pricing-card.popular .pricing-check svg{stroke:var(--gold)}
+.pricing-note{font-size:14px;color:var(--text3);margin-top:8px}
+
+/* FAQ */
+.faq{padding:100px 24px;background:var(--surface)}
+.faq-inner{max-width:720px;margin:0 auto}
+.faq-header{text-align:center;margin-bottom:48px}
+.faq-item{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.faq-question{padding:20px 24px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:15px;font-weight:500;color:var(--p-deeper)}
+.faq-question:hover{background:var(--surface)}
+.faq-chevron{width:20px;height:20px;stroke:var(--text3);transition:transform .25s;flex-shrink:0}
+.faq-answer{padding:0 24px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;font-size:14px;color:var(--text2);line-height:1.7}
+.faq-item.open .faq-answer{max-height:300px;padding:0 24px 20px}
+.faq-item.open .faq-chevron{transform:rotate(180deg)}
+.faq-item.open .faq-question{color:var(--p)}
+.faq-contact{text-align:center;margin-top:32px;font-size:14px;color:var(--text3)}
+.faq-contact a{color:var(--p);text-decoration:none}
+
+/* TESTIMONIALS */
+.testimonials{padding:100px 24px}
+.testimonials-header{text-align:center;margin-bottom:56px}
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px;margin:0 auto 48px}
+.testimonial-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px}
+.testimonial-stars{display:flex;gap:3px;margin-bottom:16px}
+.star{width:16px;height:16px;fill:var(--gold);stroke:none}
+.testimonial-text{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:20px}
+.testimonial-author{display:flex;align-items:center;gap:12px}
+.testimonial-avatar{width:40px;height:40px;border-radius:50%;background:var(--p-light);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--p);flex-shrink:0}
+.testimonial-name{font-size:14px;font-weight:600;color:var(--p-deeper)}
+.testimonial-role{font-size:12px;color:var(--text3)}
+.testimonials-stat{text-align:center}
+.stat-number{font-size:56px;font-weight:600;color:var(--p);line-height:1}
+.stat-number span{color:var(--gold)}
+.stat-label{font-size:16px;color:var(--text2);margin-top:6px}
+
+/* CTA BOTTOM */
+.cta-bottom{padding:100px 24px;background:var(--p-deeper);text-align:center;position:relative;overflow:hidden}
+.cta-bottom::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(239,159,39,0.08) 0%,transparent 70%);pointer-events:none}
+.cta-bottom h2{font-size:clamp(28px,4vw,48px);font-weight:600;color:#fff;line-height:1.15;letter-spacing:-0.015em;margin-bottom:20px;max-width:600px;margin-left:auto;margin-right:auto}
+.cta-bottom p{font-size:17px;color:#AFA9EC;margin-bottom:40px}
+.cta-bottom-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-gold{background:var(--gold);color:#26215C;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;transition:background .2s;display:inline-block}
+.btn-gold:hover{background:#d48a1a}
+.btn-outline-white{background:transparent;color:#EEEDFE;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:500;text-decoration:none;border:1.5px solid #534AB7;transition:all .2s;display:inline-block}
+.btn-outline-white:hover{background:#3C3489;border-color:#7F77DD}
+
+/* FOOTER */
+footer{background:var(--p-deeper);border-top:1px solid #3C3489;padding:60px 24px 32px}
+.footer-inner{max-width:1100px;margin:0 auto}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.footer-brand p{font-size:14px;color:#7F77DD;line-height:1.7;margin-top:12px;max-width:240px}
+.footer-col h4{font-size:13px;font-weight:600;color:#AFA9EC;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-col a{font-size:14px;color:#7F77DD;text-decoration:none;transition:color .2s}
+.footer-col a:hover{color:#EEEDFE}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:32px;border-top:1px solid #3C3489;flex-wrap:wrap;gap:12px}
+.footer-copy{font-size:13px;color:#534AB7}
+.footer-social{display:flex;gap:12px}
+.social-icon{width:34px;height:34px;border-radius:8px;background:#3C3489;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .2s}
+.social-icon:hover{background:#534AB7}
+.social-icon svg{width:16px;height:16px;stroke:#AFA9EC;fill:none}
+
+/* WHATSAPP */
+.wa-btn{position:fixed;bottom:28px;right:28px;background:#25D366;color:#fff;border-radius:100px;padding:12px 20px;font-size:14px;font-weight:500;text-decoration:none;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(37,211,102,0.4);z-index:200;transition:all .2s}
+.wa-btn:hover{background:#1db954;transform:translateY(-2px)}
+.wa-btn svg{width:20px;height:20px;fill:#fff}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .features-grid{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr}
+  .testimonials-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .insights-inner{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .dashboard-mock{grid-template-columns:1fr}
+  .dash-sidebar{display:none}
+  .dash-kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .features-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .dash-kpis{grid-template-columns:repeat(2,1fr)}
+  .dash-charts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <svg class="nav-logo-icon" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="9" fill="#26215C"/>
+        <ellipse cx="18" cy="18" rx="11" ry="4.5" stroke="#534AB7" stroke-width="1.2" fill="none"/>
+        <ellipse cx="18" cy="18" rx="4.5" ry="11" stroke="#534AB7" stroke-width="1.2" fill="none"/>
+        <circle cx="18" cy="18" r="8" stroke="#EF9F27" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+        <circle cx="18" cy="18" r="2" fill="#EF9F27"/>
+        <circle cx="26" cy="18" r="1.8" fill="#EEEDFE"/>
+        <circle cx="18" cy="10" r="1.4" fill="#AFA9EC"/>
+      </svg>
+      <span class="nav-logo-text">ORBIS</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#" class="nav-cta">Get Started — Free</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span class="hero-badge-dot"></span>Built for Kenyan ISPs</div>
+  <h1>Connect Every Subscriber.<br/><span>Bill Every Shilling.</span></h1>
+  <p class="hero-sub">Orbis helps local ISPs automate billing, manage MikroTik devices, and collect M-Pesa payments — so you can focus on growing your network.</p>
+  <div class="hero-btns">
+    <a href="#" class="btn-primary">Get Started — Free</a>
+    <a href="#" class="btn-ghost">View Demo</a>
+  </div>
+  <div class="hero-img">
+    <div class="hero-img-inner">
+      <div class="hero-img-bar">
+        <div class="hero-img-dot" style="background:#f87171"></div>
+        <div class="hero-img-dot" style="background:#fbbf24"></div>
+        <div class="hero-img-dot" style="background:#34d399"></div>
+      </div>
+      <div class="dashboard-mock">
+        <div class="dash-sidebar">
+          <div class="dash-sidebar-logo">
+            <svg class="dash-sidebar-logo-icon" viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="7" fill="#3C3489"/>
+              <ellipse cx="14" cy="14" rx="8" ry="3.5" stroke="#534AB7" stroke-width="1" fill="none"/>
+              <ellipse cx="14" cy="14" rx="3.5" ry="8" stroke="#534AB7" stroke-width="1" fill="none"/>
+              <circle cx="14" cy="14" r="6" stroke="#EF9F27" stroke-width="0.7" fill="none" stroke-dasharray="1.5 1.5"/>
+              <circle cx="14" cy="14" r="1.5" fill="#EF9F27"/>
+            </svg>
+            <span class="dash-sidebar-logo-text">ORBIS</span>
+          </div>
+          <div class="dash-nav-item active"><span class="dash-nav-dot"></span>Dashboard</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>Subscribers</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>Billing</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>Payments</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>MikroTik</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>Hotspot</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>Reports</div>
+          <div class="dash-nav-item"><span class="dash-nav-dot"></span>Settings</div>
+        </div>
+        <div class="dash-main">
+          <div class="dash-kpis">
+            <div class="dash-kpi gold"><div class="dash-kpi-label">Revenue (MTD)</div><div class="dash-kpi-val">KSh 284k</div><div class="dash-kpi-sub">↑ 18% vs last month</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Active subscribers</div><div class="dash-kpi-val">1,342</div><div class="dash-kpi-sub">↑ 34 this week</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Overdue invoices</div><div class="dash-kpi-val">23</div><div class="dash-kpi-sub">KSh 41,200 owed</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Devices online</div><div class="dash-kpi-val">8/9</div><div class="dash-kpi-sub">1 offline — Ruaka</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart">
+              <div class="dash-chart-title">Revenue — last 6 months</div>
+              <div class="chart-bars">
+                <div class="bar" style="height:40%;background:#3C3489"></div>
+                <div class="bar" style="height:55%;background:#3C3489"></div>
+                <div class="bar" style="height:48%;background:#3C3489"></div>
+                <div class="bar" style="height:70%;background:#3C3489"></div>
+                <div class="bar" style="height:62%;background:#3C3489"></div>
+                <div class="bar" style="height:90%;background:#534AB7"></div>
+              </div>
+            </div>
+            <div class="dash-chart">
+              <div class="dash-chart-title">New subscribers</div>
+              <div class="chart-bars">
+                <div class="bar" style="height:30%;background:#3C3489"></div>
+                <div class="bar" style="height:50%;background:#3C3489"></div>
+                <div class="bar" style="height:45%;background:#3C3489"></div>
+                <div class="bar" style="height:60%;background:#3C3489"></div>
+                <div class="bar" style="height:75%;background:#3C3489"></div>
+                <div class="bar" style="height:85%;background:#EF9F27"></div>
+              </div>
+            </div>
+          </div>
+          <div class="dash-table">
+            <div class="dash-table-title">Recent subscribers</div>
+            <div class="dash-row"><span class="dash-row-name">John Kamau — PPPoE</span><span class="dash-row-badge badge-active">Active</span></div>
+            <div class="dash-row"><span class="dash-row-name">Mary Wanjiku — Hotspot</span><span class="dash-row-badge badge-active">Active</span></div>
+            <div class="dash-row"><span class="dash-row-name">Peter Otieno — PPPoE</span><span class="dash-row-badge badge-pending">Pending</span></div>
+            <div class="dash-row"><span class="dash-row-name">Grace Muthoni — PPPoE</span><span class="dash-row-badge badge-suspended">Suspended</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUSTED BY -->
+<section class="trusted">
+  <div class="trusted-label">Trusted by growing ISPs across Kenya</div>
+  <div class="trusted-logos">
+    <span class="trusted-logo-item">Wattex Networks</span>
+    <span class="trusted-logo-item">Wifi Mtaani</span>
+    <span class="trusted-logo-item">Nairobi Connect</span>
+    <span class="trusted-logo-item">SwiftNet Kenya</span>
+    <span class="trusted-logo-item">LinkSpeed</span>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section class="integrations" id="integrations">
+  <div class="section-eyebrow">Integrations</div>
+  <h2 class="section-title">Orbis connects with what Kenya uses</h2>
+  <p class="section-sub">Native M-Pesa Daraja API, Airtel Money, Africa's Talking SMS, and full MikroTik RouterOS support — out of the box.</p>
+  <div class="integrations-grid">
+    <div class="integration-chip"><span class="integration-chip-icon ic-mpesa">M</span>M-Pesa Daraja</div>
+    <div class="integration-chip"><span class="integration-chip-icon ic-airtel">A</span>Airtel Money</div>
+    <div class="integration-chip"><span class="integration-chip-icon ic-at">AT</span>Africa's Talking SMS</div>
+    <div class="integration-chip"><span class="integration-chip-icon ic-mikrotik">MT</span>MikroTik RouterOS v6 &amp; v7</div>
+    <div class="integration-chip"><span class="integration-chip-icon" style="background:#6366f1">📧</span>Email (SMTP / Mailgun)</div>
+    <div class="integration-chip"><span class="integration-chip-icon" style="background:#00a651">🏦</span>Direct Bank Payments</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-section">
+  <div class="ticker-track">
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Remote MikroTik Management</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Automated M-Pesa Billing</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Real-Time Bandwidth Graphs</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>PPPoE Auto-Suspension</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Hotspot Vouchers</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Customer Self-Service Portal</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>SMS Payment Reminders</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Role-Based Staff Access</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>White-Label Branding</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Airtel Money Integration</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Remote MikroTik Management</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Automated M-Pesa Billing</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Real-Time Bandwidth Graphs</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>PPPoE Auto-Suspension</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Hotspot Vouchers</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Customer Self-Service Portal</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>SMS Payment Reminders</span>
+    <span class="ticker-pill"><span class="ticker-pill-dot"></span>Role-Based Staff Access</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header">
+    <div class="section-eyebrow">Time-saving automations</div>
+    <h2 class="section-title">Everything your ISP needs, in one place</h2>
+    <p class="section-sub" style="margin:0 auto">Orbis handles the operations so you can focus on connecting more subscribers and growing your network.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <h3>PPPoE Integration</h3>
+      <p>Seamless authentication and bandwidth management for broadband subscribers. Auto-suspend and reactivate accounts on payment status — zero manual effort.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+      </div>
+      <h3>Hotspot Management</h3>
+      <p>Generate print-ready vouchers, manage captive portals with your branding, and track every session's usage and duration in real time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </div>
+      <h3>M-Pesa Automated Billing</h3>
+      <p>STK Push to subscriber phones, C2B auto-reconciliation, and instant account activation on payment — all through Safaricom's Daraja API.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>
+      </div>
+      <h3>Remote MikroTik Control</h3>
+      <p>Manage all your RouterOS devices from one dashboard. View active sessions, disconnect users, push speed limits, and monitor interface traffic live.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h3>Package Management</h3>
+      <p>Create flexible PPPoE and Hotspot packages with custom speeds and pricing. Push changes to MikroTik and update all affected subscribers instantly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h3>Customer Self-Service Portal</h3>
+      <p>Subscribers log in with phone OTP, check their balance, pay via M-Pesa, and download invoices — reducing your support workload significantly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-header">
+    <div class="section-eyebrow">Transparent pricing</div>
+    <h2 class="section-title">We grow when you grow</h2>
+    <p class="section-sub" style="margin:0 auto">No fixed monthly fees. Pay only for what you use — the fairest model for Kenyan ISPs starting out.</p>
+  </div>
+  <div class="pricing-toggle">
+    <span class="active">Monthly</span>
+    <span>Annual (save 20%)</span>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card popular">
+      <div class="pricing-popular-badge">Most popular</div>
+      <div class="pricing-plan-name">Hotspot Plan</div>
+      <div class="pricing-amount">3%<span> of revenue</span></div>
+      <div class="pricing-per">of your hotspot revenue</div>
+      <a href="#" class="pricing-btn pricing-btn-popular">Get Started — Free</a>
+      <div class="pricing-divider">What's included:</div>
+      <ul class="pricing-features">
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Unlimited MikroTik devices</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>No subscriber limit</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>M-Pesa &amp; Airtel Money</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Africa's Talking SMS</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Voucher management</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Captive portal branding</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>WhatsApp support</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-plan-name">PPPoE Plan</div>
+      <div class="pricing-amount">KSh 30<span>/user</span></div>
+      <div class="pricing-per">per subscriber per month</div>
+      <a href="#" class="pricing-btn pricing-btn-default">Get Started — Free</a>
+      <div class="pricing-divider">What's included:</div>
+      <ul class="pricing-features">
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Unlimited MikroTik devices</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>No revenue cap</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Automated invoicing</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Auto-suspend &amp; reactivate</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Real-time bandwidth graphs</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>Role-based staff access</li>
+        <li><span class="pricing-check"><svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>WhatsApp support</li>
+      </ul>
+    </div>
+  </div>
+  <p class="pricing-note">14-day free trial on all plans · No credit card required · Cancel anytime</p>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="faq-inner">
+    <div class="faq-header">
+      <div class="section-eyebrow">Your questions answered</div>
+      <h2 class="section-title">Questions? Answers.</h2>
+      <p class="section-sub" style="margin:0 auto">Everything you need to know before getting started with Orbis.</p>
+    </div>
+    <div class="faq-item open">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Is there a free trial?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Yes — all plans come with a 14-day free trial. No credit card required. You get full access to every feature so you can test it with your real MikroTik setup before committing.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Which MikroTik models are supported?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Orbis supports all MikroTik devices running RouterOS v6 and v7 — including the hAP, RB, CCR, CRS, LHG, SXT, and LtAP series. If your router supports API access and standard RouterOS PPPoE or Hotspot config, it works with Orbis.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        How does M-Pesa payment collection work?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Orbis connects directly to Safaricom's Daraja API. When an invoice is due, an STK Push is sent to the subscriber's phone. When they pay, the payment is automatically matched to their account, their balance is updated, and if they were suspended, their connection is restored — all without any manual action from you.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Do you support multiple MikroTik locations?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Yes. You can add unlimited MikroTik devices across different locations and manage them all from a single Orbis dashboard. Each device shows its online/offline status, active sessions, and real-time traffic stats.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Can I white-label Orbis for my ISP brand?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Absolutely. You can upload your logo, set your brand colors, and configure a custom subdomain for your customer portal. Your subscribers will interact with your brand, not Orbis.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        What SMS gateway do you use?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Orbis integrates with Africa's Talking — Kenya's most reliable SMS platform. All payment confirmations, expiry reminders, suspension notices, and OTPs are sent via Africa's Talking with delivery reports tracked inside your dashboard.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Do you support captive portals for hotspots?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Yes. Orbis includes a fully customizable captive portal with your logo and colors. Customers can authenticate via voucher codes or mobile number, and payments are processed instantly through M-Pesa before internet access is granted.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Is technical support available?
+        <svg class="faq-chevron" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Yes — all users get free technical support via WhatsApp. Our team is familiar with MikroTik configurations, Daraja API setup, and ISP operations, so we can help you get up and running fast.</div>
+    </div>
+    <p class="faq-contact" id="contact">Have more questions? Email us at <a href="mailto:hello@orbisbilling.com">hello@orbisbilling.com</a></p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-header">
+    <div class="section-eyebrow">Trusted by ISPs across Kenya</div>
+    <h2 class="section-title">What Internet Providers say</h2>
+    <p class="section-sub" style="margin:0 auto">Hear from ISPs who have automated their billing and collections with Orbis.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="testimonial-stars">
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <p class="testimonial-text">"M-Pesa reconciliation used to take us half a day every evening. With Orbis it's completely automatic. Payments come in, accounts activate, done. Our team now focuses entirely on customer acquisition."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">JK</div>
+        <div><div class="testimonial-name">James Kariuki</div><div class="testimonial-role">CEO, SwiftNet Kenya</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <p class="testimonial-text">"The real-time bandwidth graphs are a game changer. I can see exactly which subscriber is hogging the link before they even call to complain. MikroTik management from one screen is brilliant."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">MW</div>
+        <div><div class="testimonial-name">Mary Wambui</div><div class="testimonial-role">Operations Manager, Nairobi Connect</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <p class="testimonial-text">"We run 6 hotspot locations across Kiambu. Orbis lets me manage all of them from my phone. The voucher system and captive portal look professional — our customers think we're a big company."</p>
+      <div class="testimonial-author">
+        <div class="testimonial-avatar">PO</div>
+        <div><div class="testimonial-name">Peter Odhiambo</div><div class="testimonial-role">Owner, LinkSpeed Hotspots</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="testimonials-stat">
+    <div class="stat-number">200<span>+</span></div>
+    <div class="stat-label">Kenyan ISPs trust Orbis with their billing</div>
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="cta-bottom">
+  <h2>Ready to automate your ISP billing?</h2>
+  <p>Join 200+ Kenyan ISPs collecting M-Pesa automatically, managing MikroTik remotely, and growing faster.</p>
+  <div class="cta-bottom-btns">
+    <a href="#" class="btn-gold">Get Started — Free</a>
+    <a href="#" class="btn-outline-white">View Demo</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo" style="margin-bottom:12px;display:inline-flex">
+          <svg style="width:32px;height:32px" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="9" fill="#3C3489"/>
+            <ellipse cx="18" cy="18" rx="11" ry="4.5" stroke="#534AB7" stroke-width="1.2" fill="none"/>
+            <ellipse cx="18" cy="18" rx="4.5" ry="11" stroke="#534AB7" stroke-width="1.2" fill="none"/>
+            <circle cx="18" cy="18" r="8" stroke="#EF9F27" stroke-width="0.8" fill="none" stroke-dasharray="2 2"/>
+            <circle cx="18" cy="18" r="2" fill="#EF9F27"/>
+            <circle cx="26" cy="18" r="1.8" fill="#EEEDFE"/>
+          </svg>
+          <span style="font-size:16px;font-weight:600;color:#EEEDFE;letter-spacing:0.04em;margin-left:10px">ORBIS</span>
+        </a>
+        <p>The ISP billing system built for Kenya. Connect every subscriber. Bill every shilling.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Demo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#">Become an Affiliate</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Orbis Technologies Ltd. All rights reserved.</span>
+      <div class="footer-social">
+        <a href="#" class="social-icon" aria-label="Twitter">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+        </a>
+        <a href="#" class="social-icon" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="#" class="social-icon" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a href="#" class="social-icon" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WHATSAPP BUTTON -->
+<a href="https://wa.me/254700000000?text=Hi%2C%20I'm%20interested%20in%20Orbis%20ISP%20Billing" class="wa-btn" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  Chat on WhatsApp
+</a>
+
+<script>
+function toggleFaq(el){
+  const item=el.parentElement;
+  const isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!isOpen)item.classList.add('open');
+}
+</script>
+</body>
+</html>

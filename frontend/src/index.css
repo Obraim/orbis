@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --orbis-purple: #534AB7;
+    --orbis-gold: #EF9F27;
+  }
+  body {
+    @apply font-sans text-gray-900 bg-gray-50 antialiased;
+  }
+  * { @apply border-gray-200; }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-orbis-600 hover:bg-orbis-800 text-white font-medium px-4 py-2 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply bg-orbis-50 hover:bg-orbis-100 text-orbis-600 font-medium px-4 py-2 rounded-lg text-sm transition-colors border border-orbis-200;
+  }
+  .btn-danger {
+    @apply bg-red-50 hover:bg-red-600 hover:text-white text-red-600 font-medium px-4 py-2 rounded-lg text-sm transition-colors border border-red-200;
+  }
+  .btn-ghost {
+    @apply bg-transparent hover:bg-gray-100 text-gray-600 font-medium px-4 py-2 rounded-lg text-sm transition-colors;
+  }
+  .card {
+    @apply bg-white rounded-xl border border-gray-200 shadow-sm;
+  }
+  .input {
+    @apply w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orbis-600 focus:border-transparent transition-all;
+  }
+  .label {
+    @apply text-xs font-medium text-gray-500 uppercase tracking-wide mb-1 block;
+  }
+  .badge-active { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800; }
+  .badge-suspended { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700; }
+  .badge-pending { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800; }
+  .badge-paid { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800; }
+  .badge-overdue { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700; }
+  .badge-online { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800; }
+  .badge-offline { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600; }
+}
